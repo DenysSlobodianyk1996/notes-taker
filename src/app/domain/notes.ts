@@ -23,7 +23,7 @@ export interface NoteInput {
 }
 
 export const NOTE_TITLE_MAX_LENGTH = 200;
-export const NOTE_TEXT_MAX_LENGTH = 1000;
+export const NOTE_TEXT_MAX_LENGTH = 2000;
 export const NOTE_LINKS_MAX = 5;
 export const NOTE_LINK_MAX_LENGTH = 2048;
 
@@ -38,7 +38,7 @@ export type NoteFieldError = 'required' | 'maxLength';
 
 /**
  * What's wrong with a new or edited Note's fields, if anything. Lengths count after trimming, the
- * same way the fields' `maxlength` and the "N / 1000" counter do (UTF-16 units).
+ * same way the fields' `maxlength` and the "N / 2000" counter do (UTF-16 units).
  */
 export function noteFormErrors(fields: { title: string; text: string }): {
   title?: NoteFieldError;

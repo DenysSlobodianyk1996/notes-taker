@@ -89,7 +89,7 @@ One signed-in Account: the Default folder (4 notes, one completed; they carry th
 
 ## Links (ticket 15a)
 
-- The new and edit note rows have a Link field under the Due date: a link icon, an address field ("https://…") and a **+ Add** button. Added Links are listed above it, one per line, each with a ✕ to remove it. Under the field, "N / 5 links" uses the same small muted style as the Text's "N / 1000". At 5 Links the field and **+ Add** are hidden.
+- The new and edit note rows have a Link field under the Due date: a link icon, an address field ("https://…") and a **+ Add** button. Added Links are listed above it, one per line, each with a ✕ to remove it. Under the field, "N / 5 links" uses the same small muted style as the Text's "N / 2000". At 5 Links the field and **+ Add** are hidden.
 - Enter in the Link field adds the Link; Ctrl/⌘+Enter saves the Note and Esc cancels, as in the other fields. An address still in the field when you press **Save note** is added if it's valid; otherwise the save stops and shows its error.
 - Only https addresses are accepted (ADR-0013). A bare address like `example.com` becomes `https://example.com`. Errors show in red under the field, which gets a red border: "Only https links" (`http://`, `mailto:`, text that isn't an address), "Already added", "Too long" (over 2048 characters). Typing clears the error.
 - In the note row, Links sit under the Text and the Due chip, one per line: a 🔗 icon and the address shortened to host and path (no `https://` or `www.`), cut with an ellipsis when long, in the Theme's accent ink colour. They open in a new tab (`rel="noopener noreferrer"`), and the full address is the tooltip. On phones each Link is at least 40 px tall, so it's easy to tap.
