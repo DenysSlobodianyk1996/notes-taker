@@ -59,9 +59,9 @@ describe('noteFormErrors', () => {
     expect(noteFormErrors({ title: '', text: ' \n ' })).toEqual({ text: 'required' });
   });
 
-  it('allows up to 2000 characters of Text after trimming', () => {
-    expect(noteFormErrors({ title: '', text: ` ${'a'.repeat(2000)} ` })).toEqual({});
-    expect(noteFormErrors({ title: '', text: 'a'.repeat(2001) })).toEqual({ text: 'maxLength' });
+  it('allows up to 5000 characters of Text after trimming', () => {
+    expect(noteFormErrors({ title: '', text: ` ${'a'.repeat(5000)} ` })).toEqual({});
+    expect(noteFormErrors({ title: '', text: 'a'.repeat(5001) })).toEqual({ text: 'maxLength' });
   });
 
   it('allows up to 200 characters of Title after trimming', () => {
