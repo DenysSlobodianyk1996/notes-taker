@@ -26,7 +26,7 @@ _Avoid_: Item, todo, task, entry
 The optional short heading of a Note.
 
 **Text**:
-The required body of a Note, up to 2000 characters.
+The required body of a Note, up to 5000 characters.
 _Avoid_: Description, content, body
 
 **Due date**:
