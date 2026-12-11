@@ -211,7 +211,7 @@ body{margin:0}
                 </label>
                 <label>
                   <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.notes.textLabel}}</span>
-                  <textarea value="{{noteText}}" onChange="{{onNoteText}}" onKeyDown="{{onNoteTextKey}}" maxLength="{{1000}}" rows="9" autoFocus="{{true}}" aria-required="true" placeholder="{{t.notes.textPlaceholder}}" style="width: 100%; box-sizing: border-box; border: 1px solid #D4D3CE; border-radius: 8px; outline: none; background: #FFFFFF; font: inherit; color: #1C1C1E; padding: 8px 10px; resize: vertical"></textarea>
+                  <textarea value="{{noteText}}" onChange="{{onNoteText}}" onKeyDown="{{onNoteTextKey}}" maxLength="{{2000}}" rows="9" autoFocus="{{true}}" aria-required="true" placeholder="{{t.notes.textPlaceholder}}" style="width: 100%; box-sizing: border-box; border: 1px solid #D4D3CE; border-radius: 8px; outline: none; background: #FFFFFF; font: inherit; color: #1C1C1E; padding: 8px 10px; resize: vertical"></textarea>
                 </label>
                 <p style="margin: -2px 0 0; display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12px; color: #5F5F64">
                   <span>{{noteCount}}</span>
@@ -279,7 +279,7 @@ body{margin:0}
                   </label>
                   <label>
                     <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{t.notes.textLabel}}</span>
-                    <textarea value="{{noteText}}" onChange="{{onNoteText}}" onKeyDown="{{onNoteTextKey}}" maxLength="{{1000}}" rows="9" autoFocus="{{true}}" aria-required="true" placeholder="{{t.notes.textPlaceholder}}" style="width: 100%; box-sizing: border-box; border: 1px solid #D4D3CE; border-radius: 8px; outline: none; background: #FFFFFF; font: inherit; color: #1C1C1E; padding: 8px 10px; resize: vertical"></textarea>
+                    <textarea value="{{noteText}}" onChange="{{onNoteText}}" onKeyDown="{{onNoteTextKey}}" maxLength="{{2000}}" rows="9" autoFocus="{{true}}" aria-required="true" placeholder="{{t.notes.textPlaceholder}}" style="width: 100%; box-sizing: border-box; border: 1px solid #D4D3CE; border-radius: 8px; outline: none; background: #FFFFFF; font: inherit; color: #1C1C1E; padding: 8px 10px; resize: vertical"></textarea>
                   </label>
                   <p style="margin: -2px 0 0; display: flex; flex-wrap: wrap; gap: 0 6px; font-size: 12px; color: #5F5F64">
                     <span>{{noteCount}}</span>
@@ -951,7 +951,7 @@ class Component extends DCLogic {
     vals.newNoteOpen = !!(ne && ne.id === 'new');
     vals.noteTitle = ne ? ne.title : '';
     vals.noteText = ne ? ne.text : '';
-    vals.noteCount = (ne ? ne.text.length : 0) + ' / 1000';
+    vals.noteCount = (ne ? ne.text.length : 0) + ' / 2000';
     vals.noteDue = ne && ne.dueDate ? ne.dueDate : '';
     vals.hasNoteDue = !!vals.noteDue;
     vals.noNoteDue = !vals.noteDue;

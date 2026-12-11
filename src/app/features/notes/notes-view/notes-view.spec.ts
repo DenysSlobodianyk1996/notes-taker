@@ -108,8 +108,8 @@ describe('NotesView', () => {
     const list = view.root.querySelector('.list')!;
     expect(list.firstElementChild?.tagName).toBe('APP-NOTE-FORM');
     expect(document.activeElement).toBe(field(view, 'textarea'));
-    expect(view.root.textContent).toContain('0 / 1000');
-    expect(field<HTMLTextAreaElement>(view, 'textarea').maxLength).toBe(1000);
+    expect(view.root.textContent).toContain('0 / 2000');
+    expect(field<HTMLTextAreaElement>(view, 'textarea').maxLength).toBe(2000);
     expect(field<HTMLInputElement>(view, 'input').maxLength).toBe(200);
   });
 
@@ -123,7 +123,7 @@ describe('NotesView', () => {
 
     await type(view, 'textarea', 'Buy milk');
     expect(saveButton(view).disabled).toBe(false);
-    expect(view.root.textContent).toContain('8 / 1000');
+    expect(view.root.textContent).toContain('8 / 2000');
   });
 
   it('saves with ✓, trimmed, and closes the row', async () => {
@@ -602,10 +602,10 @@ describe('NotesView', () => {
     const hint = textLabel.nextElementSibling!;
     expect(hint.classList).toContain('text-hint');
     expect([...hint.children].map((part) => part.textContent?.trim())).toEqual([
-      '0 / 1000',
+      '0 / 2000',
       '· Ctrl/⌘+Enter to save · Esc to cancel',
     ]);
-    expect(view.root.querySelector('form .foot')?.textContent).not.toContain('1000');
+    expect(view.root.querySelector('form .foot')?.textContent).not.toContain('2000');
   });
 
   it('labels the form buttons with words, not icons', async () => {
