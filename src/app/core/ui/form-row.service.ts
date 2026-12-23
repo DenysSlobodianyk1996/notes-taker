@@ -6,7 +6,8 @@ export type FormRow =
   | { kind: 'new-folder' }
   | { kind: 'rename-folder'; id: string }
   | { kind: 'new-note' }
-  | { kind: 'edit-note'; id: string };
+  | { kind: 'edit-note'; id: string }
+  | { kind: 'move-note'; id: string };
 
 /**
  * Which inline form row is open, shared by the Folders sidebar and the Note list. Opening one

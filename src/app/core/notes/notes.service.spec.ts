@@ -170,6 +170,28 @@ describe('NotesService', () => {
     expect(notes.notesIn('default')[0].completed).toBe(false);
   });
 
+  it('moves a Note to another Folder, keeping everything else about it', async () => {
+    const links = ['https://example.com/'];
+    seedNote('n1', { title: 'Call', completed: true, dueDate: '2026-03-01', links });
+    const notes = await setup();
+    const before = notes.notesIn('default')[0];
+
+    notes.moveNote('n1', 'work');
+    await flushSnapshots();
+
+    expect(notes.countIn('default')).toBe(0);
+    const moved = notes.notesIn('work')[0];
+    expect(moved).toEqual({ ...before, folderId: 'work', updatedAt: moved.updatedAt });
+    expect(moved.updatedAt.getTime()).toBeGreaterThan(before.updatedAt.getTime());
+  });
+
+  it('refuses to move a Note to no Folder', async () => {
+    seedNote('n1', {});
+    const notes = await setup();
+
+    expect(() => notes.moveNote('n1', '')).toThrow();
+  });
+
   it('deletes a Note', async () => {
     seedNote('n1', {});
     seedNote('n2', {});

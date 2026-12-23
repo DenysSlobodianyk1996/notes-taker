@@ -19,7 +19,7 @@ The one Folder each Account gets automatically on its first sign-in. It has no s
 _Avoid_: Inbox, root folder, main folder
 
 **Note**:
-A single entry inside exactly one Folder. It has an optional Title, required Text, an optional Due date, up to five Links, and can be Completed.
+A single entry inside exactly one Folder, which can be changed by moving the Note. It has an optional Title, required Text, an optional Due date, up to five Links, and can be Completed.
 _Avoid_: Item, todo, task, entry
 
 **Title**:

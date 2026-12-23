@@ -1,6 +1,7 @@
 <div class="col">
   <div class="head">
     <button
+      #addNote
       type="button"
       class="add-note"
       [attr.aria-label]="'notes.new' | translate"
@@ -32,6 +33,12 @@
       (input)="query.set(searchBox.value)"
     />
   </label>
+
+  <p class="visually-hidden" role="status">
+    @if (movedTo(); as folder) {
+      {{ 'notes.moved' | translate: { folder } }}
+    }
+  </p>
 
   <div class="list">
     @if (creating()) {
@@ -90,25 +97,48 @@
               </ul>
             }
           </div>
-          <button
-            type="button"
-            class="icon-btn edit"
-            [attr.data-note-id]="note.id"
-            [attr.aria-label]="'notes.edit' | translate: { note: name(note) }"
-            [title]="'notes.edit' | translate: { note: name(note) }"
-            (click)="startEdit(note)"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-          </button>
-          <button
-            type="button"
-            class="icon-btn delete"
-            [attr.aria-label]="'notes.delete' | translate"
-            [title]="'notes.delete' | translate"
-            (click)="deleting.set(note)"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-          </button>
+          <div class="note-actions">
+            <button
+              type="button"
+              class="icon-btn edit"
+              [attr.data-note-id]="note.id"
+              [attr.aria-label]="'notes.edit' | translate: { note: name(note) }"
+              [title]="'notes.edit' | translate: { note: name(note) }"
+              (click)="startEdit(note)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+            </button>
+            @if (moveTargets().length) {
+              <button
+                type="button"
+                class="icon-btn move"
+                [attr.data-note-id]="note.id"
+                [attr.aria-label]="'notes.move' | translate: { note: name(note) }"
+                [title]="'notes.move' | translate: { note: name(note) }"
+                [attr.aria-expanded]="movingId() === note.id"
+                (click)="toggleMove(note)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">drive_file_move</span>
+              </button>
+            }
+            <button
+              type="button"
+              class="icon-btn delete"
+              [attr.aria-label]="'notes.delete' | translate"
+              [title]="'notes.delete' | translate"
+              (click)="deleting.set(note)"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+            </button>
+          </div>
+          @if (movingId() === note.id && moveTargets().length) {
+            <app-move-note
+              class="move-row"
+              [folders]="moveTargets()"
+              (picked)="move(note, $event)"
+              (cancelled)="closeForm()"
+            />
+          }
         </article>
       }
     } @empty {

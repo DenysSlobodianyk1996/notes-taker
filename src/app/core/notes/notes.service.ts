@@ -108,6 +108,12 @@ export class NotesService {
     this.save(updateDoc(this.ref(id), { completed: !note.completed, updatedAt: Timestamp.now() }));
   }
 
+  /** Moves a Note to another Folder. Nothing else about it changes, so it sorts by its creation. */
+  moveNote(id: string, folderId: string): void {
+    if (!folderId) throw new Error('A Note needs a Folder');
+    this.save(updateDoc(this.ref(id), { folderId, updatedAt: Timestamp.now() }));
+  }
+
   deleteNote(id: string): void {
     this.save(deleteDoc(this.ref(id)));
   }

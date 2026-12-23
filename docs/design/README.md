@@ -117,6 +117,7 @@ One signed-in Account: the Default folder (4 notes, one completed; they carry th
 
 - The **New folder** and **New note** buttons add a form row at the top of the list. ✓ submits and ✕ cancels. In the note form, Enter in the title submits, Ctrl/⌘+Enter in the text submits, and Esc cancels.
 - Each note row has a ✎ Edit button left of its 🗑 Delete button, always visible on phones and desktop. ✎ edits the Note in place; the note body itself isn't clickable, so its text can be selected and copied (ticket 14, ADR-0012). Only one row is edited at a time.
+- In the app (not yet in the prototype), a Move button sits between ✎ and 🗑. It opens a "Move to" list of the other folders inline under the row; picking one moves the Note at once. It is hidden while there is no other folder.
 - The selected folder row shows rename and delete. The Default folder instead shows a lock icon, because it can't be renamed or deleted.
 - The folder header starts with the **+** (New note) button on the left, followed by the name and the counts; the search field has its own row below it.
 - Search filters the current folder by title and text as you type, ignoring case, and has its own "no match" state ("No notes match “…”" plus a hint that search covers this folder only). The counts in the header always describe the whole folder.
