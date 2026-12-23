@@ -2,7 +2,7 @@
 
 A clickable Claude Design prototype of every flow, made **before any code**. It needs approval before `/to-spec` (plan step 1).
 
-- **Claude Design canvas:** <https://claude.ai/artifact/TXP1WiDr5cb8hvjZvpV68G> (private; share it from the page's Share menu)
+- **Claude Design canvas:** <https://claude.ai/artifact/TXP1WiDr5cb8hvjZvpV68G> (public: anyone with the link can open it; change that in the page's Share menu)
 - **Standalone HTML:** [`notes-taker-design.html`](notes-taker-design.html). Open it in any browser by double-clicking; it needs internet for Vue and the icon font. It's the same prototype, with a toolbar for:
   - **Start state:** jump to any screen below
   - **Desktop / Phone:** a 390×844 phone frame
@@ -113,7 +113,7 @@ One signed-in Account: the Default folder (4 notes, one completed; they carry th
 - Button text stays dark (`#1C1C1E`) on every Theme; all three accents keep it above 4.5:1.
 - The login page is always Orange. The browser tab icon follows the Theme (try it in the standalone HTML); the installed app icon stays Orange.
 - Start state `theme` opens the popover; `?theme=pink` or `?theme=purple` starts in that Theme.
-- **Canvas:** the published canvas matches the repo (`project/Main.dc.html`): Due date, Theme (Start state `theme`, Theme setting in Tweaks), the note form, the counts, the note row's ✎ Edit button and Links (Start state `links`, artboards `Desktop-Links`, `Mobile-Links`, `Mobile-Links-UA`). Not published yet: moving a note (Start state `move`, artboards `Desktop-Move`, `Mobile-Move`). Publish it again from `project/` after changing the prototype.
+- **Canvas:** the published canvas matches the repo (`project/Main.dc.html`): Due date, Theme (Start state `theme`, Theme setting in Tweaks), the note form, the counts, the note row's ✎ Edit button, Links (Start state `links`, artboards `Desktop-Links`, `Mobile-Links`, `Mobile-Links-UA`) and moving a note (Start state `move`, artboards `Desktop-Move`, `Mobile-Move`). Publish it again from `project/` after changing the prototype.
 
 ## Behaviour the prototype pins down
 
