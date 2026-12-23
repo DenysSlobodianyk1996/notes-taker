@@ -1,7 +1,16 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { getButton } from '@testing/dom';
-import { FakeNotesService, aNote, provideFakeNotes, provideFakeAuth } from '@testing/fakes';
+import {
+  FakeFoldersService,
+  FakeNotesService,
+  aDefaultFolder,
+  aFolder,
+  aNote,
+  provideFakeAuth,
+  provideFakeFolders,
+  provideFakeNotes,
+} from '@testing/fakes';
 import { FormRowService } from '@core/ui/form-row.service';
 import { todayKey } from '@domain/notes';
 import { provideTestTranslations } from '@testing/translations';
@@ -22,9 +31,17 @@ interface View {
   notes: FakeNotesService;
 }
 
-async function render(notes = new FakeNotesService()): Promise<View> {
+async function render(
+  notes = new FakeNotesService(),
+  folders = new FakeFoldersService(),
+): Promise<View> {
   TestBed.configureTestingModule({
-    providers: [provideTestTranslations(), provideFakeAuth(), provideFakeNotes(notes)],
+    providers: [
+      provideTestTranslations(),
+      provideFakeAuth(),
+      provideFakeNotes(notes),
+      provideFakeFolders(folders),
+    ],
   });
   await TestBed.inject(UiLanguageService).init();
   const fixture = TestBed.createComponent(Host);
@@ -356,6 +373,80 @@ describe('NotesView', () => {
       await view.fixture.whenStable();
       expect(view.root.querySelector('form')).toBeNull();
       expect(view.notes.updateNote).not.toHaveBeenCalled();
+    });
+
+    describe('moving to another Folder', () => {
+      function withFolders(...names: string[]): FakeFoldersService {
+        const service = new FakeFoldersService();
+        service.folders.set([aDefaultFolder(), ...names.map((name) => aFolder({ name }))]);
+        return service;
+      }
+
+      const choices = (view: View): string[] =>
+        [...view.root.querySelectorAll('app-move-note .folder-name')].map(
+          (el) => el.textContent?.trim() ?? '',
+        );
+
+      it('lists the other Folders inline and moves the Note to the one picked', async () => {
+        const view = await render(
+          withNotes({ id: 'n1', title: 'Call' }, { id: 'n2', title: 'Rent' }),
+          withFolders('Work', 'Travel'),
+        );
+
+        await click(view, 'Move note: Call');
+        expect(choices(view)).toEqual(['General', 'Travel']);
+        expect(document.activeElement).toBe(getButton(view.root, 'General'));
+
+        await click(view, 'Travel');
+        expect(view.notes.moveNote).toHaveBeenCalledExactlyOnceWith('n1', 'travel');
+        expect(view.root.querySelector('app-move-note')).toBeNull();
+        expect(view.root.querySelectorAll('article.note')).toHaveLength(1);
+        expect(view.root.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+          'Note moved to Travel',
+        );
+        expect(document.activeElement).toBe(getButton(view.root, 'New note'));
+      });
+
+      it('closes with Esc or Cancel without moving, and returns focus', async () => {
+        const view = await render(withNotes({ id: 'n1', title: 'Call' }), withFolders('Work'));
+
+        await click(view, 'Move note: Call');
+        getButton(view.root, 'General').dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+        await view.fixture.whenStable();
+        expect(view.root.querySelector('app-move-note')).toBeNull();
+        expect(document.activeElement).toBe(getButton(view.root, 'Move note: Call'));
+
+        await click(view, 'Move note: Call');
+        const picker = view.root.querySelector('app-move-note')!;
+        getButton(picker, 'Cancel').click();
+        await view.fixture.whenStable();
+        expect(view.root.querySelector('app-move-note')).toBeNull();
+        expect(view.notes.moveNote).not.toHaveBeenCalled();
+      });
+
+      it('offers no move when there is no other Folder', async () => {
+        const folders = new FakeFoldersService();
+        folders.folders.set([aFolder({ name: 'Work' })]);
+        const view = await render(withNotes({ id: 'n1', title: 'Call' }), folders);
+
+        expect(view.root.querySelector('button.move')).toBeNull();
+      });
+
+      it('closes when another row or another Folder is opened', async () => {
+        const view = await render(withNotes({ id: 'n1', title: 'Call' }), withFolders('Work'));
+
+        await click(view, 'Move note: Call');
+        await click(view, 'New note');
+        expect(view.root.querySelector('app-move-note')).toBeNull();
+
+        await click(view, 'Move note: Call');
+        expect(view.root.querySelector('form')).toBeNull();
+        view.fixture.componentInstance.folderId.set('default');
+        await view.fixture.whenStable();
+        expect(TestBed.inject(FormRowService).open()).toBeNull();
+      });
     });
 
     it('saves a Due date with a new Note', async () => {

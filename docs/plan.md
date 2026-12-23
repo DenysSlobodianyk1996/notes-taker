@@ -55,6 +55,7 @@ Workflow (from the `ask-matt` skill flow): seed docs → **Claude Design clickab
 - Shown in full with no preview truncation, newest first. Completed notes stay in place, crossed out and dimmed.
 - Each row has a checkbox on the left that toggles completion either way, and a delete icon that asks in a `<dialog>`.
 - A ✎ Edit button on each row (left of 🗑) edits it inline with Save and Cancel; no autosave. Only one row is edited at a time. The note body itself isn't clickable, so text can be selected (ADR-0012, ticket 14).
+- A Move button on each row (between ✎ and 🗑) lists the other folders inline under the row; picking one moves the Note straight away, with everything else about it unchanged. Esc or Cancel closes the list. The button is hidden while there is no other folder.
 - A Note's Links show under its Text and open in a new tab; they are added in the form row, up to five, https only, and not searched (ADR-0013; designed in 15a, built in 15b).
 - An add icon puts a new row with a form at the top of the list.
 - Keyboard: Enter adds a new line, Ctrl/Cmd+Enter submits, Esc cancels.
@@ -98,7 +99,7 @@ Workflow (from the `ask-matt` skill flow): seed docs → **Claude Design clickab
 
 ## Architecture
 
-- No storage interface (ADR-0009): `core/data/folders.service.ts` and `core/data/notes.service.ts` use `firebase/firestore` directly and expose signals (from `onSnapshot`) plus `createFolder`, `renameFolder`, `deleteFolder` (with its notes, in a batch), `ensureDefaultFolder`, `createNote`, `updateNote`, `toggleNote` and `deleteNote`.
+- No storage interface (ADR-0009): `core/data/folders.service.ts` and `core/data/notes.service.ts` use `firebase/firestore` directly and expose signals (from `onSnapshot`) plus `createFolder`, `renameFolder`, `deleteFolder` (with its notes, in a batch), `ensureDefaultFolder`, `createNote`, `updateNote`, `toggleNote`, `moveNote` and `deleteNote`.
 - `core/domain/` holds pure, fully unit-tested functions:
   - `folder-name.ts`: `normalizeFolderName`, `isNameTaken` (including the reserved Default-folder names) and `folderLabel` (the translation for the Default folder, otherwise the stored name)
   - `filter-notes.ts`

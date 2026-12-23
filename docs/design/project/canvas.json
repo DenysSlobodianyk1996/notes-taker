@@ -122,6 +122,22 @@
       "h": 844,
       "title": "Mobile (UA): Links in the new note row, with an error",
       "is_interactive": true
+    },
+    "Desktop-Move.dc.html": {
+      "x": 5860,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop: moving a note to another folder",
+      "is_interactive": true
+    },
+    "Mobile-Move.dc.html": {
+      "x": 4700,
+      "y": 1220,
+      "w": 390,
+      "h": 844,
+      "title": "Mobile: moving a note to another folder",
+      "is_interactive": true
     }
   },
   "createdOnFiles": {
@@ -178,6 +194,8 @@
     "Desktop-Links.dc.html",
     "Mobile-Links.dc.html",
     "Mobile-Links-UA.dc.html",
+    "Desktop-Move.dc.html",
+    "Mobile-Move.dc.html",
     "Artboard-epaw.dc.html"
   ],
   "pages": [

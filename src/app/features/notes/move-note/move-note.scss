@@ -1,0 +1,68 @@
+@use 'tokens' as *;
+
+.picker {
+  padding: 12px;
+  border-radius: 12px;
+  background: $sidebar;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $muted;
+}
+
+.folders {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  li {
+    max-width: 100%;
+  }
+}
+
+.folder,
+.cancel {
+  max-width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid $border-strong;
+  background: $surface;
+
+  &:hover {
+    background: $accent-soft;
+  }
+
+  .material-symbols-outlined {
+    flex-shrink: 0;
+    color: $icon-muted;
+  }
+}
+
+.folder-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cancel {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  color: $muted;
+}

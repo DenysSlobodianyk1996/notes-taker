@@ -1,0 +1,21 @@
+<div
+  class="picker"
+  role="group"
+  [attr.aria-labelledby]="headingId"
+  (keydown.escape)="cancel($event)"
+>
+  <p class="heading" [id]="headingId">{{ 'notes.moveTo' | translate }}</p>
+  <ul class="folders">
+    @for (folder of folders(); track folder.id) {
+      <li>
+        <button #choice type="button" class="folder" (click)="picked.emit(folder.id)">
+          <span class="material-symbols-outlined" aria-hidden="true">folder</span>
+          <span class="folder-name">{{ folder.name }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+  <button type="button" class="cancel" (click)="cancelled.emit()">
+    {{ 'common.cancel' | translate }}
+  </button>
+</div>

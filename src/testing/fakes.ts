@@ -122,6 +122,9 @@ export class FakeNotesService {
       list.map((n) => (n.id === id ? { ...n, completed: !n.completed } : n)),
     );
   });
+  readonly moveNote = vi.fn((id: string, folderId: string) => {
+    this.notes.update((list) => list.map((n) => (n.id === id ? { ...n, folderId } : n)));
+  });
   readonly deleteNote = vi.fn((id: string) => {
     this.notes.update((list) => list.filter((n) => n.id !== id));
   });

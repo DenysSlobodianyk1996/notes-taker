@@ -204,6 +204,18 @@
   .swatch[aria-checked="true"] { box-shadow: 0 0 0 2px #FFF, 0 0 0 4px #1C1C1E; }
   .swatch .ms { font-size: 18px; }
   .note .icon-btn { color: var(--muted); }
+  .note { flex-wrap: wrap; }
+  .note-actions { display: flex; flex-shrink: 0; }
+  .move-picker { flex: 0 0 100%; min-width: 0; padding: 12px; border-radius: 12px; background: #F7F6F3; }
+  .move-picker p { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .move-picker ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .move-picker li { max-width: 100%; }
+  .move-picker button { max-width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; }
+  .move-picker li button { display: flex; align-items: center; gap: 6px; border: 1px solid #D4D3CE; background: #FFFFFF; }
+  .move-picker li button:hover { background: var(--accent-soft); }
+  .move-picker li .ms { flex-shrink: 0; color: #8A8880; }
+  .move-picker li button span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .move-picker .move-cancel { margin-top: 8px; font-weight: 600; color: var(--muted); }
   .empty { padding: 56px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--muted); }
   .empty .ms { font-size: 40px; color: #B8B6AF; }
   .empty p { margin: 0; font-size: 14px; }
@@ -419,8 +431,18 @@
                       <span v-if="n.dueDate" class="due" :class="{ overdue: isOverdue(n) }"><span class="ms" aria-hidden="true">{{ isOverdue(n) ? 'event_busy' : 'event' }}</span>{{ t(isOverdue(n) ? 'notes.overdue' : 'notes.due', { date: formatDay(n.dueDate) }) }}</span>
                       <span v-if="n.links && n.links.length" class="links"><a v-for="l in n.links" :key="l" class="link" :href="l" target="_blank" rel="noopener noreferrer" :title="l" :aria-label="t('notes.openLink', { link: shortLink(l) })"><span class="ms" aria-hidden="true">link</span><span class="link-addr">{{ shortLink(l) }}</span></a></span>
                     </div>
+                    <div class="note-actions">
                     <button type="button" class="icon-btn sm" :aria-label="t('notes.edit', { note: n.title || n.text.slice(0, 40) })" :title="t('notes.edit', { note: n.title || n.text.slice(0, 40) })" @click="startEdit(n)"><span class="ms" aria-hidden="true">edit</span></button>
+                    <button v-if="moveTargets.length" type="button" class="icon-btn sm" :aria-label="t('notes.move', { note: n.title || n.text.slice(0, 40) })" :title="t('notes.move', { note: n.title || n.text.slice(0, 40) })" :aria-expanded="String(moving === n.id)" @click="moving = moving === n.id ? null : n.id; noteEdit = null"><span class="ms" aria-hidden="true">drive_file_move</span></button>
                     <button type="button" class="icon-btn sm" :aria-label="t('notes.delete')" @click="dialog = { kind: 'deleteNote', id: n.id }"><span class="ms" aria-hidden="true">delete</span></button>
+                    </div>
+                    <div v-if="moving === n.id && moveTargets.length" class="move-picker" role="group" aria-labelledby="move-title" @keydown.esc="moving = null">
+                      <p id="move-title">{{ t('notes.moveTo') }}</p>
+                      <ul>
+                        <li v-for="(f, i) in moveTargets" :key="f.id"><button type="button" v-focus="i === 0" @click="moveNote(n.id, f.id)"><span class="ms" aria-hidden="true">folder</span><span>{{ label(f) }}</span></button></li>
+                      </ul>
+                      <button type="button" class="move-cancel" @click="moving = null">{{ t('common.cancel') }}</button>
+                    </div>
                   </div>
                 </template>
 
@@ -528,6 +550,9 @@ var I18N = {
       "markCompleted": "Mark as completed: {{note}}",
       "markNotCompleted": "Mark as not completed: {{note}}",
       "edit": "Edit note: {{note}}",
+      "move": "Move note: {{note}}",
+      "moveTo": "Move to",
+      "moved": "Note moved to {{folder}}",
       "delete": "Delete note",
       "emptyTitle": "No notes in {{folder}} yet",
       "emptyHint": "Tap + to add your first note.",
@@ -622,6 +647,9 @@ var I18N = {
       "markCompleted": "Позначити виконаною: {{note}}",
       "markNotCompleted": "Зняти позначку виконання: {{note}}",
       "edit": "Редагувати нотатку: {{note}}",
+      "move": "Перемістити нотатку: {{note}}",
+      "moveTo": "Перемістити до папки",
+      "moved": "Нотатку переміщено до «{{folder}}»",
       "delete": "Видалити нотатку",
       "emptyTitle": "У «{{folder}}» ще немає нотаток",
       "emptyHint": "Натисніть +, щоб додати першу нотатку.",
@@ -771,7 +799,7 @@ function ensureDefault(d) {
 function initState(preset) {
   var s = {
     screen: 'login', account: seedAccount(), sel: null, offline: preset === 'offline',
-    folderForm: null, noteEdit: null, search: '', dialog: null, drawer: false, themeOpen: false
+    folderForm: null, noteEdit: null, moving: null, search: '', dialog: null, drawer: false, themeOpen: false
   };
   function open() {
     s.account = ensureDefault(s.account);
@@ -790,6 +818,7 @@ function initState(preset) {
   if (preset === 'mobile-drawer') { open(); s.drawer = true; }
   if (preset === 'new-note') { open(); s.noteEdit = { id: 'new', title: '', text: 'Pick up the parcel at the post office', dueDate: '' }; }
   if (preset === 'due-dates') { open(); s.noteEdit = { id: 'an1', title: 'Call dentist', text: 'Ask for a Thursday morning slot. Bring the insurance card.', dueDate: daysFromToday(3) }; }
+  if (preset === 'move') { open(); s.moving = 'an1'; }
   if (preset === 'theme') { open(); s.themeOpen = true; }
   if (preset === 'links') {
     open();
@@ -816,7 +845,8 @@ var PRESETS = [
   { id: 'empty', label: 'Empty folder' },
   { id: 'due-dates', label: 'Due dates: today, overdue, editing one' },
   { id: 'theme', label: 'Theme picker open' },
-  { id: 'links', label: 'Links: one, five, completed, long; adding one with an error' }
+  { id: 'links', label: 'Links: one, five, completed, long; adding one with an error' },
+  { id: 'move', label: 'Moving a note to another folder' }
 ];
 
 Vue.createApp({
@@ -827,7 +857,7 @@ Vue.createApp({
     return Object.assign(initState(preset), { preset: preset, view: view, presets: PRESETS, w: window.innerWidth, lang: initialLang(), theme: initialTheme(), themes: THEMES });
   },
   directives: {
-    focus: { mounted: function (el) { el.focus(); } }
+    focus: { mounted: function (el, b) { if (b.value !== false) el.focus(); } }
   },
   mounted: function () {
     setFavicon(this.screen === 'app' ? this.theme : 'orange');
@@ -846,6 +876,10 @@ Vue.createApp({
     current: function () {
       var sel = this.sel;
       return this.folders.find(function (f) { return f.id === sel; }) || this.folders[0];
+    },
+    moveTargets: function () {
+      var cur = this.current;
+      return this.folders.filter(function (f) { return f !== cur; });
     },
     folderNotes: function () {
       var id = this.current && this.current.id;
@@ -902,17 +936,17 @@ Vue.createApp({
       this.account = ensureDefault(this.account);
       Object.assign(this, {
         screen: 'app', sel: this.account.folders.slice().sort(byCreatedAsc)[0].id,
-        folderForm: null, noteEdit: null, search: '', drawer: false, dialog: null
+        folderForm: null, noteEdit: null, moving: null, search: '', drawer: false, dialog: null
       });
       setFavicon(this.theme);
     },
     signOut: function () {
-      Object.assign(this, { screen: 'login', sel: null, folderForm: null, noteEdit: null, search: '', dialog: null, drawer: false, themeOpen: false });
+      Object.assign(this, { screen: 'login', sel: null, folderForm: null, noteEdit: null, moving: null, search: '', dialog: null, drawer: false, themeOpen: false });
       setFavicon('orange');
     },
 
     // Folders
-    pickFolder: function (id) { Object.assign(this, { sel: id, search: '', noteEdit: null, folderForm: null, drawer: false }); },
+    pickFolder: function (id) { Object.assign(this, { sel: id, search: '', noteEdit: null, moving: null, folderForm: null, drawer: false }); },
     startNewFolder: function () { this.folderForm = { mode: 'new', id: null, value: '', error: '' }; },
     startRename: function (f) { if (!f.isDefault) this.folderForm = { mode: 'rename', id: f.id, value: f.name, error: '' }; },
     submitFolder: function () {
@@ -925,7 +959,7 @@ Vue.createApp({
       if (ff.mode === 'new') {
         var f = { id: uid(), name: name, isDefault: false, createdAt: Date.now() };
         this.setData({ folders: this.data.folders.concat([f]), notes: this.data.notes });
-        Object.assign(this, { folderForm: null, sel: f.id, search: '', noteEdit: null, drawer: false });
+        Object.assign(this, { folderForm: null, sel: f.id, search: '', noteEdit: null, moving: null, drawer: false });
       } else {
         this.setData({ folders: this.data.folders.map(function (x) { return x.id === ff.id ? Object.assign({}, x, { name: name }) : x; }), notes: this.data.notes });
         this.folderForm = null;
@@ -935,12 +969,12 @@ Vue.createApp({
       if (this.folderById(id).isDefault) return;
       this.setData({ folders: this.data.folders.filter(function (f) { return f.id !== id; }), notes: this.data.notes.filter(function (n) { return n.folderId !== id; }) });
       var def = this.data.folders.find(function (f) { return f.isDefault; }) || this.folders[0];
-      Object.assign(this, { dialog: null, sel: def ? def.id : null, noteEdit: null });
+      Object.assign(this, { dialog: null, sel: def ? def.id : null, noteEdit: null, moving: null });
     },
 
     // Notes
-    startNewNote: function () { Object.assign(this, { noteEdit: { id: 'new', title: '', text: '', dueDate: '', links: [], linkDraft: '', linkError: '' }, search: '' }); },
-    startEdit: function (n) { this.noteEdit = { id: n.id, title: n.title, text: n.text, dueDate: n.dueDate || '', links: (n.links || []).slice(), linkDraft: '', linkError: '' }; },
+    startNewNote: function () { Object.assign(this, { moving: null, noteEdit: { id: 'new', title: '', text: '', dueDate: '', links: [], linkDraft: '', linkError: '' }, search: '' }); },
+    startEdit: function (n) { this.moving = null; this.noteEdit = { id: n.id, title: n.title, text: n.text, dueDate: n.dueDate || '', links: (n.links || []).slice(), linkDraft: '', linkError: '' }; },
     // Adds the typed Link; false (with its error shown) when it can't be added.
     addLink: function () {
       var ne = this.noteEdit;
@@ -972,6 +1006,10 @@ Vue.createApp({
     },
     toggleNote: function (id) {
       this.setData({ folders: this.data.folders, notes: this.data.notes.map(function (x) { return x.id === id ? Object.assign({}, x, { completed: !x.completed }) : x; }) });
+    },
+    moveNote: function (id, folderId) {
+      this.setData({ folders: this.data.folders, notes: this.data.notes.map(function (x) { return x.id === id ? Object.assign({}, x, { folderId: folderId }) : x; }) });
+      this.moving = null;
     },
     deleteNote: function (id) {
       this.setData({ folders: this.data.folders, notes: this.data.notes.filter(function (x) { return x.id !== id; }) });

@@ -75,6 +75,7 @@
 
 .note {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
   padding: 12px 4px 12px 6px;
@@ -195,7 +196,19 @@
   color: $completed;
 }
 
+// No gaps between the buttons, so the text keeps its width on phones.
+.note-actions {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.move-row {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
 .edit,
+.move,
 .delete {
   @include icon-button;
   color: $muted;

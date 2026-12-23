@@ -11,24 +11,29 @@ import {
   linkedSignal,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiLanguageService } from '@core/i18n/ui-language.service';
+import { FoldersService } from '@core/folders/folders.service';
 import { NotesService } from '@core/notes/notes.service';
 import { FormRowService } from '@core/ui/form-row.service';
 import { TodayService } from '@core/ui/today.service';
+import { folderLabel } from '@domain/folders';
 import { Note, NoteInput, filterNotes, isOverdue, noteSummary, shortLink } from '@domain/notes';
+import { injectDefaultFolderName } from '@features/folders/default-folder-name';
 import { formatDueDate } from '@features/notes/due-date';
+import { MoveNote, MoveTarget } from '@features/notes/move-note/move-note';
 import { NoteForm } from '@features/notes/note-form/note-form';
 import { ConfirmDialog } from '@shared/confirm-dialog/confirm-dialog';
 
 /**
  * The selected Folder's Notes: header with counts, the "+" new-note row, the list (tick to
- * complete, ✎ to edit inline, delete after confirming) and the empty state.
+ * complete, ✎ to edit inline, move to another Folder, delete after confirming) and the empty state.
  */
 @Component({
   selector: 'app-notes-view',
-  imports: [TranslatePipe, NoteForm, ConfirmDialog],
+  imports: [TranslatePipe, NoteForm, MoveNote, ConfirmDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './notes-view.html',
   styleUrl: './notes-view.scss',
@@ -42,6 +47,9 @@ export class NotesView {
   private readonly language = inject(UiLanguageService).current;
   /** The shared open form row; only one (Folder or Note) is open at a time. */
   private readonly row = inject(FormRowService).open;
+  private readonly folders = inject(FoldersService).folders;
+  private readonly defaultFolderName = injectDefaultFolderName();
+  private readonly addNote = viewChild.required<ElementRef<HTMLButtonElement>>('addNote');
   private readonly today = inject(TodayService).key;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -63,17 +71,34 @@ export class NotesView {
     const row = this.row();
     return row?.kind === 'edit-note' ? row.id : null;
   });
+  protected readonly movingId = computed(() => {
+    const row = this.row();
+    return row?.kind === 'move-note' ? row.id : null;
+  });
+  /** Where a Note can move: every other Folder, in the sidebar's order. */
+  protected readonly moveTargets = computed<MoveTarget[]>(() =>
+    this.folders()
+      .filter((f) => f.id !== this.folderId())
+      .map((f) => ({ id: f.id, name: folderLabel(f, this.defaultFolderName()) })),
+  );
+  /** The Folder the last Note went to, for screen readers; cleared when the next move starts. */
+  protected readonly movedTo = linkedSignal<string, string | null>({
+    source: this.folderId,
+    computation: () => null,
+  });
   protected readonly shortLink = shortLink;
   /** The Note waiting for delete confirmation. */
   protected readonly deleting = signal<Note | null>(null);
 
   constructor() {
-    // The page is reused across Folders: an open Note form must not follow to another Folder.
+    // The page is reused across Folders: an open Note row must not follow to another Folder.
     effect(() => {
       this.folderId();
       untracked(() => {
         const kind = this.row()?.kind;
-        if (kind === 'new-note' || kind === 'edit-note') this.row.set(null);
+        if (kind === 'new-note' || kind === 'edit-note' || kind === 'move-note') {
+          this.row.set(null);
+        }
         this.deleting.set(null);
       });
     });
@@ -92,14 +117,15 @@ export class NotesView {
   protected closeForm(): void {
     const row = this.row();
     this.row.set(null);
-    // Saving or cancelling an edit puts focus back on that Note's ✎, where the user started.
-    if (row?.kind === 'edit-note') this.focusEditButton(row.id);
+    // Focus goes back to the button that opened the row, where the user started.
+    if (row?.kind === 'edit-note') this.focusNoteButton('edit', row.id);
+    if (row?.kind === 'move-note') this.focusNoteButton('move', row.id);
   }
 
-  private focusEditButton(id: string): void {
+  private focusNoteButton(action: 'edit' | 'move', id: string): void {
     afterNextRender(
       () => {
-        const buttons = this.host.nativeElement.querySelectorAll<HTMLElement>('button.edit');
+        const buttons = this.host.nativeElement.querySelectorAll<HTMLElement>(`button.${action}`);
         [...buttons].find((button) => button.dataset['noteId'] === id)?.focus();
       },
       { injector: this.injector },
@@ -128,6 +154,22 @@ export class NotesView {
     // it right if the Note vanished meanwhile).
     (event.target as HTMLInputElement).checked = note.completed;
     this.service.toggleNote(note.id);
+  }
+
+  protected toggleMove(note: Note): void {
+    if (this.movingId() === note.id) return this.closeForm();
+    this.movedTo.set(null);
+    this.row.set({ kind: 'move-note', id: note.id });
+  }
+
+  protected move(note: Note, folderId: string): void {
+    const target = this.moveTargets().find((f) => f.id === folderId);
+    if (!target) return;
+    this.service.moveNote(note.id, folderId);
+    this.row.set(null);
+    this.movedTo.set(target.name);
+    // The row is gone from this Folder; keep focus in the list without scrolling it.
+    this.addNote().nativeElement.focus({ preventScroll: true });
   }
 
   protected confirmDelete(): void {
