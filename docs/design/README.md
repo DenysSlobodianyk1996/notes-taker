@@ -72,8 +72,10 @@ Minimal and light, in the style of Apple Notes:
 | `Desktop-Links`        | Notes with Links (one, five, Completed, a long one cut short) and a new note row adding a Link, with the https error        |
 | `Mobile-Links`         | the same on a phone: the new note row with its Links and the https error                                                    |
 | `Mobile-Links-UA`      | the same in Ukrainian                                                                                                       |
+| `Desktop-Move`         | the "Move to" folder list open under a note row                                                                             |
+| `Mobile-Move`          | the same on a phone                                                                                                         |
 
-The other artboards all reuse `Main`, opened at a fixed starting state (its `preset` and `lang` props). In the standalone HTML, the same states are the **Start state** options, with `?state=` values `login`, `offline`, `app`, `new-account`, `desktop-editing`, `delete-folder`, `mobile-drawer`, `new-note`, `empty`, `due-dates`, `theme` and `links`. Add `&lang=uk` for Ukrainian, and `&theme=pink` or `&theme=purple` for a Theme.
+The other artboards all reuse `Main`, opened at a fixed starting state (its `preset` and `lang` props). In the standalone HTML, the same states are the **Start state** options, with `?state=` values `login`, `offline`, `app`, `new-account`, `desktop-editing`, `delete-folder`, `mobile-drawer`, `new-note`, `empty`, `due-dates`, `theme`, `links` and `move`. Add `&lang=uk` for Ukrainian, and `&theme=pink` or `&theme=purple` for a Theme.
 
 ## Sample data
 
@@ -111,13 +113,13 @@ One signed-in Account: the Default folder (4 notes, one completed; they carry th
 - Button text stays dark (`#1C1C1E`) on every Theme; all three accents keep it above 4.5:1.
 - The login page is always Orange. The browser tab icon follows the Theme (try it in the standalone HTML); the installed app icon stays Orange.
 - Start state `theme` opens the popover; `?theme=pink` or `?theme=purple` starts in that Theme.
-- **Canvas:** the published canvas matches the repo (`project/Main.dc.html`): Due date, Theme (Start state `theme`, Theme setting in Tweaks), the note form, the counts, the note row's ✎ Edit button and Links (Start state `links`, artboards `Desktop-Links`, `Mobile-Links`, `Mobile-Links-UA`). Publish it again from `project/` after changing the prototype.
+- **Canvas:** the published canvas matches the repo (`project/Main.dc.html`): Due date, Theme (Start state `theme`, Theme setting in Tweaks), the note form, the counts, the note row's ✎ Edit button and Links (Start state `links`, artboards `Desktop-Links`, `Mobile-Links`, `Mobile-Links-UA`). Not published yet: moving a note (Start state `move`, artboards `Desktop-Move`, `Mobile-Move`). Publish it again from `project/` after changing the prototype.
 
 ## Behaviour the prototype pins down
 
 - The **New folder** and **New note** buttons add a form row at the top of the list. ✓ submits and ✕ cancels. In the note form, Enter in the title submits, Ctrl/⌘+Enter in the text submits, and Esc cancels.
 - Each note row has a ✎ Edit button left of its 🗑 Delete button, always visible on phones and desktop. ✎ edits the Note in place; the note body itself isn't clickable, so its text can be selected and copied (ticket 14, ADR-0012). Only one row is edited at a time.
-- In the app (not yet in the prototype), a Move button sits between ✎ and 🗑. It opens a "Move to" list of the other folders inline under the row; picking one moves the Note at once. It is hidden while there is no other folder.
+- A Move button (`drive_file_move`) sits between ✎ and 🗑. It opens a "Move to" list of the other folders inline under the row; picking one moves the Note at once. Esc or Cancel closes the list. The button is hidden while there is no other folder. Start state `move`.
 - The selected folder row shows rename and delete. The Default folder instead shows a lock icon, because it can't be renamed or deleted.
 - The folder header starts with the **+** (New note) button on the left, followed by the name and the counts; the search field has its own row below it.
 - Search filters the current folder by title and text as you type, ignoring case, and has its own "no match" state ("No notes match “…”" plus a hint that search covers this folder only). The counts in the header always describe the whole folder.
